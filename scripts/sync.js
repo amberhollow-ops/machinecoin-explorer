@@ -847,6 +847,26 @@ function occurrences(string, subString, allowOverlapping) {
 }
 
 function block_sync(reindex, stats) {
+  // Fail before writes when the indexed tip belongs to an inactive branch.
+  // Height alone cannot detect equal-height or longer replacement branches.
+  const validateTip = async () => {
+    if (!reindex && stats.last > 0) {
+      if (stats.last > stats.count)
+        throw new Error(`Explorer index ${stats.last} exceeds active chain ${stats.count}; fork reconciliation required`);
+      const hashes = await Tx.distinct('blockhash', {blockindex: stats.last});
+      const Client = require('../lib/node').Client;
+      const client = new Client(settings.wallet);
+      const activeHash = await new Promise((resolve, reject) =>
+        client.cmd('getblockhash', stats.last, (err, hash) => err ? reject(err) : resolve(hash)));
+      if (hashes.length !== 1 || hashes[0] !== activeHash)
+        throw new Error(`Indexed block ${stats.last} does not match the active chain; fork reconciliation required`);
+    }
+    block_sync_validated(reindex, stats);
+  };
+  validateTip().catch(err => { console.error(err.message); exit(1); });
+}
+
+function block_sync_validated(reindex, stats) {
   // get the last synced block index value
   const last = (stats.last ? stats.last : 0);
 

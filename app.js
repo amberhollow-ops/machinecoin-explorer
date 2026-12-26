@@ -10,11 +10,19 @@ var express = require('express'),
     db = require('./lib/database'),
     package_metadata = require('./package.json');
 var app = express();
+app.disable('x-powered-by');
+app.use(logger('dev'));
+app.use(require('./lib/http-hardening'));
 app.use((req, res, next) => {
   if (!['127.0.0.1:3001', 'localhost:3001'].includes(req.headers.host)) return res.status(403).send('Local explorer only');
   next();
 });
+app.get('/download/:platform', require('./lib/download-links'));
 app.get('/local/status', require('./lib/local-status'));
+app.get('/local/peers', require('./lib/peers'));
+app.get('/peers', (req, res) => res.sendFile(path.join(__dirname, 'views/peers.html')));
+app.get('/local/masternodes', require('./lib/masternode-monitor'));
+app.get('/masternode-monitor', (req, res) => res.sendFile(require('path').join(__dirname, 'views/masternode-monitor.html')));
 var apiAccessList = [];
 var viewPaths = [path.join(__dirname, 'views')]
 var pluginRoutes = [];
@@ -171,7 +179,6 @@ Object.keys(settings.shared_pages.favicons).forEach(function(key, index, map) {
 if (default_favicon != '')
   app.use(favicon(path.join('./public', default_favicon)));
 
-app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());

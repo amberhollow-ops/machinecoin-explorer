@@ -1,46 +1,39 @@
 # Machinecoin Block Explorer
 
-**Tested locally on an Apple Silicon MacBook Pro. Intel Linux / Ubuntu Server deployment has not yet been verified.**
+A community explorer for Machinecoin (MAC), adapted from [eIquidus 1.103.0](https://github.com/team-exor/eiquidus/tree/c87cb904a88c4ea64cbe7d25e56ad2b608ebdd65). This snapshot follows the Ubuntu deployment observed on 26 December 2026.
 
-This is the working local Machinecoin (MAC) explorer adapted from [eIquidus](https://github.com/team-exor/eiquidus), based on commit `c87cb904a88c4ea64cbe7d25e56ad2b608ebdd65` (1.103.0). It is a source snapshot for experimentation and further development, not a ready-to-deploy public service.
+| Page | What it shows |
+| --- | --- |
+| `/` | Network overview and links to community wallet releases |
+| `/explorer` | Blocks, transactions, addresses, search and index progress |
+| `/peers` | Connections seen by the configured node |
+| `/masternode-monitor` | Masternode records and recent chain payments |
+| `/masternode` | Community guide, including an archived registration method |
+| `/blockchain` | Availability of optional blockchain downloads |
 
-Linux installation, service management and public hosting will be developed and tested in this same repository. A public live URL will be added once that deployment is ready.
+Peer counts describe one node's connections. They cannot establish the number of miners or agreement with an exchange. Historical masternode records can persist after a node goes offline. Check registration rules against the running Core version.
 
-## Included
+## Run locally
 
-- Blocks, transactions, addresses, and search by height, block hash, transaction hash or address.
-- Live local node/index status: peer count, chain height, indexed height and masternode synchronization state.
-- Loopback-only HTTP binding and a local Host-header allowlist.
-- Local copies of browser assets used by the adapted interface, and RPC HTTP keep-alive.
-- A Machinecoin example configuration and the dependency lockfile from the local build.
+The reference deployment uses Ubuntu x86-64, Node.js 24.22.1, MongoDB 8.0.34 and a separate wallet-disabled Machinecoin Core node. See [Linux setup and systemd examples](LINUX-DEPLOYMENT.md) for service management.
 
-Rich-list, market, network and masternode pages are disabled in the example configuration. Historical masternode entries must not be interpreted as currently active nodes. A synchronized local index is not proof of agreement with every network participant.
+1. Sync a dedicated Machinecoin Core node with transaction indexing enabled. Bind authenticated RPC to loopback on port 40442.
+2. Run authenticated MongoDB on loopback port 27027. Create a user with readWrite access in the machinecoin_explorer database.
+3. From the repository root, create a private settings file once.
 
-## Recorded test environment
+```sh
+umask 077
+cp -n settings.machinecoin.example.json settings.json
+```
 
-The October 2026 local setup used Apple Silicon, Node.js 24.22.0, MongoDB 8.0.34 and a separate wallet-disabled Machinecoin Core node. Historical checks covered full index coverage through height 2,041,450, transaction samples against node RPC, search, address totals, and start/stop/restart. These are dated local results, not a current network snapshot or a Linux compatibility claim.
+4. Edit settings.json. Match both service accounts, replace every REPLACE_WITH value with an independent secret and keep the file private.
+5. Run `npm ci`, then `npm start`. Open [the explorer](http://127.0.0.1:3001/explorer).
+6. In another terminal run `npm run sync-blocks`. Repeat after new blocks arrive or use the systemd timer. Avoid overlapping indexers.
 
-## Publication checks (27 October 2026)
+Normal updates stop if the indexed tip is ahead of Core or its block hash disagrees with Core. Back up the database and compare chain hashes before investigating a mismatch. The guard does not automatically repair forks.
 
-Dependency installation from the lockfile (`npm ci --ignore-scripts`) and syntax checks of the adapted JavaScript passed. The upstream Jasmine run completed with **20 specs, 2 failures**, both in external market-data tests (DexTrade and Dexomy). Market pages are disabled in this local configuration. This is not an entirely passing test suite or a fresh end-to-end deployment test.
+## Scope and checks
 
-## Local setup outline
+The running Linux deployment served the explorer, status, peers and masternode routes. The portable copy was checked separately using local HTTP tests and the explorer unit tests. A full initial sync on a fresh machine remains untested. The older October test run had two failures in external market integrations. Market pages are disabled in the example.
 
-1. Install Node.js 24, MongoDB 8 and a compatible Machinecoin Core node. The node and database are separate services and are not bundled here.
-2. Enable transaction indexing (`txindex=1`) on the dedicated node, synchronize it, and configure authenticated RPC on `127.0.0.1:40442`. Keep RPC private. A wallet-disabled node is preferred for explorer use.
-3. Configure authenticated MongoDB on `127.0.0.1:27027`. Create the `machinecoin_explorer` database user with `readWrite` access to that database.
-4. Copy `settings.machinecoin.example.json` to `settings.json`, enter your own database/RPC credentials, and restrict file permissions (`chmod 600 settings.json`). The actual settings file is ignored by Git.
-5. Run `npm ci`, then `npm start`. Open `http://127.0.0.1:3001/`.
-6. Run `npm run sync-blocks` to index blocks. Repeat it after new blocks arrive; this snapshot does not install a background scheduler. Do not run concurrent index updates.
-
-This is an installation outline, not an automated clean-machine installer. The development-machine launchers, service paths and database/bootstrap scripts are intentionally not part of the portable source snapshot. See [upstream documentation](README.upstream.md) for the underlying project's configuration and commands; its general platform claims are not validation of this adaptation.
-
-## Public deployment is pending
-
-The current code deliberately accepts only `localhost:3001` and `127.0.0.1:3001` as HTTP Host headers and binds to loopback. Public hosting will require deliberate proxy/Host configuration, service supervision, backups and deployment testing. Do not expose MongoDB or Core RPC to the internet. Cloudflare Tunnel and Ubuntu service configuration have not been shipped or tested in this snapshot.
-
-No wallet, private keys, production credentials, tunnel tokens, chain files or database dump is included. The legacy Core and this adaptation have not received a comprehensive security audit.
-
-## Attribution
-
-This is a community Machinecoin adaptation of eIquidus, not an official Machinecoin release. Upstream history and license notices are retained; see [LICENSE](LICENSE) and the upstream README. Vendored frontend assets retain their embedded notices and original licenses.
+Wallet binaries, database dumps, chain files, private statistics, tunnels, credentials and host-specific administration are excluded. Review external releases independently. See [upstream documentation](README.upstream.md) and [license](LICENSE). This is an unofficial community adaptation.

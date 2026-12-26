@@ -1,0 +1,10 @@
+[Unit]
+Description=Machinecoin explorer private MongoDB
+[Service]
+ExecStart=/usr/local/bin/mongod --dbpath %h/.local/share/machinecoin-explorer-db --bind_ip 127.0.0.1 --port 27027 --auth --wiredTigerCacheSizeGB 0.35
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=120
+UMask=0077
+[Install]
+WantedBy=default.target

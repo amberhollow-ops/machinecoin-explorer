@@ -42,3 +42,10 @@ settings.json
 wallet.dat
 /data/
 /backups/
+/public/downloads/
+/public/guides/
+/lib/private-visitor-stats.js
+*.before-*
+*.pem
+*.key
+machinecoin.conf

@@ -1,0 +1,8 @@
+[Unit]
+Description=Refresh Machinecoin explorer index
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=60s
+Unit=machinecoin-explorer-sync.service
+[Install]
+WantedBy=timers.target

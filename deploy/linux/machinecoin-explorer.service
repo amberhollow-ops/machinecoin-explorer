@@ -1,0 +1,18 @@
+[Unit]
+Description=Machinecoin Midnight Explorer
+After=machinecoin-explorer-db.service machinecoin-explorer-node.service
+Requires=machinecoin-explorer-db.service
+[Service]
+WorkingDirectory=%h/machinecoin-explorer
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=NODE_ENV=production
+ExecStartPre=/usr/local/bin/node scripts/prestart.js
+ExecStart=/usr/local/bin/node --stack-size=10000 bin/cluster 1
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=120
+TimeoutStopSec=60
+KillSignal=SIGINT
+UMask=0077
+[Install]
+WantedBy=default.target

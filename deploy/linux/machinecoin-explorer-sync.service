@@ -1,0 +1,13 @@
+[Unit]
+Description=Index Machinecoin blocks for Midnight Explorer
+After=machinecoin-explorer.service machinecoin-explorer-node.service
+[Service]
+Type=oneshot
+WorkingDirectory=%h/machinecoin-explorer
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/flock -n %h/.local/share/machinecoin-explorer-sync.lock /usr/local/bin/node --stack-size=10000 scripts/sync.js index update
+TimeoutStartSec=infinity
+TimeoutStopSec=300
+KillSignal=SIGINT
+Nice=10
+UMask=0077

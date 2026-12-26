@@ -419,6 +419,24 @@ function route_get_claim_form(res, hash) {
 }
 
 router.get('/', function(req, res) {
+  res.sendFile(require('path').join(__dirname, '../views/landing.html'));
+});
+
+// Serve the dated snapshot guide only when its files are installed.
+const path = require('path');
+const fs = require('fs');
+const guide = path.join(__dirname, '../views/blockchain.html');
+const downloads = fs.readFileSync(guide, 'utf8').match(/\/downloads\/blockchain\/[\w.-]+/g) || [];
+router.get('/blockchain', function(req, res) {
+  const available = downloads.length && downloads.every(file => fs.existsSync(path.join(__dirname, '../public', file)));
+  res.sendFile(available ? guide : path.join(__dirname, '../views/blockchain-unavailable.html'));
+});
+
+router.get('/masternode', function(req, res) {
+  res.sendFile(require('path').join(__dirname, '../views/masternode.html'));
+});
+
+router.get('/explorer', function(req, res) {
   route_get_txlist(res, null);
 });
 

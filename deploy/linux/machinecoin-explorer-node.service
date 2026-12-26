@@ -1,0 +1,13 @@
+[Unit]
+Description=Machinecoin explorer dedicated wallet-disabled node
+After=network.target
+[Service]
+ExecStart=/usr/local/bin/machinecoind -datadir=%h/.local/share/machinecoin-explorer-node -daemon=0
+Restart=on-failure
+RestartSec=15
+TimeoutStopSec=300
+KillSignal=SIGTERM
+Nice=10
+UMask=0077
+[Install]
+WantedBy=default.target

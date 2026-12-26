@@ -1444,7 +1444,7 @@ html(lang='en')
             .collapse.navbar-collapse(id='navbar-collapse')
               ul.navbar-nav(style='width:100%;')
                 li#home.nav-item
-                  a.nav-link(href='/')
+                  a.nav-link(href='/explorer')
                     span.fa-solid.fa-cubes
                     span.margin-left-5 #{settings.localization.menu_explorer}
                 if settings.blockchain_specific.heavycoin.enabled == true && settings.blockchain_specific.heavycoin.reward_page.enabled == true
@@ -1569,7 +1569,7 @@ html(lang='en')
                 a.nav-link.d-inline(href='#', alt='Close Menu', title='Close Menu', data-bs-toggle='tooltip', data-bs-placement='right')
                   span.fa-2xl.fa-regular.fa-rectangle-xmark(type='button', data-bs-dismiss='offcanvas' aria-label='Close')
               li#home.nav-item(alt=settings.localization.menu_explorer, title=settings.localization.menu_explorer, data-bs-toggle='tooltip', data-bs-placement='right')
-                a.nav-link(href='/')
+                a.nav-link(href='/explorer')
                   span.nav-icon.fa-solid.fa-cubes
                   span.margin-left-5 #{settings.localization.menu_explorer}
               if settings.blockchain_specific.heavycoin.enabled == true && settings.blockchain_specific.heavycoin.reward_page.enabled == true
@@ -1707,10 +1707,31 @@ html(lang='en')
               .container(style='padding-left:0;padding-right:0;')
                 .row.align-items-start
                   include ./includes/difficulty_chart.pug
-          .alert.alert-info(role='status', style='margin:16px 0;')
-            strong Local Machinecoin node · Read-only explorer
-            div#local-chain-status Loading node and index status…
-            small Peer count and sync status are live. Historical masternode entries are not an active-node count.
+          if active == 'home'
+            section.midnight-hero
+              .midnight-eyebrow MACHINECOIN / EXPLORER
+              h1 The chain, in focus.
+              p.midnight-lead Explore blocks, trace transactions and follow the Machinecoin network.
+              form.midnight-search(method='post', action='/search', role='search')
+                label.visually-hidden(for='midnight-query') Search the Machinecoin blockchain
+                input#midnight-query.form-control(type='search', name='search', placeholder='Block height, transaction hash or address', required=true, autocomplete='off')
+                button.btn.btn-primary(type='submit') Search
+              .midnight-metrics
+                .midnight-metric
+                  span Chain height
+                  strong#midnight-height —
+                .midnight-metric
+                  span Indexed blocks
+                  strong#midnight-indexed —
+                .midnight-metric
+                  span Connected peers
+                  strong#midnight-peers —
+                .midnight-metric
+                  span Indexed transactions
+                  strong#midnight-transactions —
+          .midnight-status(role='status')
+            span.midnight-dot
+            span#local-chain-status Connecting to the node…
           script(src='/js/local-status.js')
           block content
     div#footer-container(class=footerClasses, role='navigation')
