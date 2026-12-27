@@ -190,9 +190,11 @@ block content
             else
               .sub-page-header.text-muted=settings.localization.ex_description.replace('{1}', settings.coin.name)
       .cardSpacer.clearfix
+    include block-list
     .card.card-default.border-0.cardSpacer
       .card-header
         strong #{settings.localization.ex_latest_transactions}
+        small.ms-2.text-muted Multiple transactions can share a block height.
       table#recent-table.table.table-bordered.table-striped.table-paging.table-hover
         - var theadClasses = [];
         if settings.shared_pages.table_header_bgcolor != null && settings.shared_pages.table_header_bgcolor != ''
@@ -209,5 +211,5 @@ block content
               th.text-center="Algorithm"
             if settings.index_page.show_extracted_by == true
               th.text-center="Extracted By"
-            th.text-center #{settings.localization.timestamp}
+            th.text-center #{settings.localization.timestamp}#{settings.shared_pages.date_time.timezone === 'utc' ? ' (UTC)' : ''}
         tbody.text-center

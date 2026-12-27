@@ -1,0 +1,44 @@
+section#latest-blocks.card.card-default.border-0.cardSpacer(aria-labelledby='blocks-heading' data-count=limit data-tip=(blocks.length ? blocks[0].hash : null))
+  .card-header.d-flex.align-items-center.justify-content-between
+    strong#blocks-heading Latest Blocks
+    if limit === 5
+      a.small(href='/blocks') View latest 25 →
+    else
+      a.small(href='/explorer') ← Explorer
+  if !blocks.length
+    p.m-3(role='status') Block list unavailable. Retrying shortly.
+  else
+    .table-responsive
+      table.table.table-hover.table-striped.mb-0(style='font-variant-numeric:tabular-nums;white-space:nowrap')
+        thead
+          tr
+            th(scope='col') Height
+            th(scope='col') Time (UTC)
+            th.text-end(scope='col' title='Includes coinbase and protocol transactions') Tx
+            th.text-end(scope='col') Difficulty
+            th.text-end(scope='col') Miner reward (MAC)
+            if limit > 5
+              th.text-end(scope='col') Bytes
+              th(scope='col') Block hash
+        tbody
+          each b in blocks.slice(0,limit)
+            tr(data-height=b.height)
+              td
+                a.fw-bold(href='/block/'+b.hash)= b.height.toLocaleString('en-US')
+              td
+                time(datetime=b.time.replace(' ', 'T')+'Z')
+                  span.d-none.d-sm-inline= b.time.slice(0,11)
+                  = b.time.slice(11)
+              td.text-end= b.count
+              td.text-end= b.difficulty
+              td.text-end
+                if b.reward !== null
+                  = b.reward
+                else
+                  a(href='/tx/'+b.coinbase title='Multiple or no positive outputs. See coinbase transaction.') View payout
+              if limit > 5
+                td.text-end= b.size.toLocaleString('en-US')
+                td
+                  a(href='/block/'+b.hash title=b.hash)= b.hash.slice(0,8)+'…'+b.hash.slice(-8)
+  small.text-muted.px-3.py-2 Latest indexed blocks · Tx includes coinbase and protocol transactions.
+  small.px-3.pb-2.text-warning(hidden role='status') Refresh failed. These blocks may be outdated.

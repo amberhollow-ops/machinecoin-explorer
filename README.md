@@ -6,10 +6,16 @@ A community explorer for Machinecoin (MAC), adapted from [eIquidus 1.103.0](http
 | --- | --- |
 | `/` | Network overview and links to community wallet releases |
 | `/explorer` | Blocks, transactions, addresses, search and index progress |
+| `/blocks` | Latest 25 indexed blocks with sizes and hashes |
+| `/block/latest` | Redirect to the live node tip |
 | `/peers` | Connections seen by the configured node |
 | `/masternode-monitor` | Masternode records and recent chain payments |
 | `/masternode` | Community guide, including an archived registration method |
 | `/blockchain` | Availability of optional blockchain downloads |
+
+The explorer shows five indexed blocks above the transaction table and checks for updates every 30 seconds while visible. Each height appears once in Latest Blocks. Block times are UTC. Tx counts include coinbase and protocol transactions, including transactions without indexed outputs. For a single positive coinbase output the table shows its value in MAC. For ambiguous payouts it links to the coinbase transaction.
+
+Network View filters connections by direction. Country labels are optional. No database or relay configuration is distributed. An optional `lib/peer-country.bin` uses sorted 10-byte records (first and last IPv4 as big-endian unsigned integers followed by a two-letter ASCII country code).
 
 Peer counts describe one node's connections. They cannot establish the number of miners or agreement with an exchange. Historical masternode records can persist after a node goes offline. Check registration rules against the running Core version.
 

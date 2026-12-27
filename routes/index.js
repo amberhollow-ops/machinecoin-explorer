@@ -361,13 +361,19 @@ function route_get_tx(res, txid) {
   }
 }
 
-function route_get_txlist(res, error) {
+async function loadBlocks() {
+  try { return await require('../lib/recent-blocks')(); }
+  catch (err) { console.error('Recent blocks:', err.message); return []; }
+}
+
+async function route_get_txlist(res, error) {
+  const blocks = await loadBlocks();
   // lookup the last updated date if necessary
   get_last_updated_date(settings.index_page.page_header.show_last_updated, 'blockchain_last_updated', function(last_updated_date) {
     res.render(
       'index',
       {
-        active: 'home',
+        active: 'home', blocks, limit: 5,
         error: error,
         last_updated: last_updated_date,
         showSync: db.check_show_sync_message(),
@@ -889,6 +895,20 @@ router.get('/reward', function(req, res) {
 router.get('/tx/:txid', function(req, res) {
   route_get_tx(res, req.params.txid);
 });
+
+router.get('/blocks', async function(req, res) {
+  res.set('Cache-Control', 'no-store');
+  const blocks = await loadBlocks();
+  const limit = req.query.view === 'compact' ? 5 : 25;
+  if (!blocks.length) res.status(503);
+  if (req.query.view === 'compact' || req.query.view === 'full')
+    return res.render('block-list', {blocks, limit});
+  res.render('recent-blocks', {active: 'blocks', blocks, limit, showSync: false,
+    customHash: get_custom_hash(), styleHash: get_style_hash(), themeHash: get_theme_hash(),
+    page_title_prefix: settings.coin.name + ' Latest Blocks'});
+});
+
+router.get('/block/latest', require('../lib/local-status').latestBlock);
 
 router.get('/block/:hash', function(req, res) {
   route_get_block(res, req.params.hash);

@@ -49,3 +49,4 @@ wallet.dat
 *.pem
 *.key
 machinecoin.conf
+/lib/peer-country.bin

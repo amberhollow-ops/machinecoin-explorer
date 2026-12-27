@@ -1708,23 +1708,30 @@ html(lang='en')
                 .row.align-items-start
                   include ./includes/difficulty_chart.pug
           if active == 'home'
+            style.
+              a.peer-link {text-decoration:none}
+              a.peer-link:hover, a.peer-link:focus-visible {border-color:#e6bc63;outline:1px solid #e6bc63}
+              a.peer-link i {color:#e6bc63}
             section.midnight-hero
               .midnight-eyebrow MACHINECOIN / EXPLORER
-              h1 The chain, in focus.
-              p.midnight-lead Explore blocks, trace transactions and follow the Machinecoin network.
+              h1 Block Explorer
+              p.midnight-lead Search by block height, transaction hash or address.
               form.midnight-search(method='post', action='/search', role='search')
                 label.visually-hidden(for='midnight-query') Search the Machinecoin blockchain
                 input#midnight-query.form-control(type='search', name='search', placeholder='Block height, transaction hash or address', required=true, autocomplete='off')
                 button.btn.btn-primary(type='submit') Search
               .midnight-metrics
-                .midnight-metric
+                a.midnight-metric.peer-link(href='/block/latest', title='Open latest block')
                   span Chain height
+                    i.fa-solid.fa-arrow-right(aria-hidden='true', style='margin-left:7px')
                   strong#midnight-height —
-                .midnight-metric
+                a.midnight-metric.peer-link(href='/blocks', title='View latest indexed blocks')
                   span Indexed blocks
+                    i.fa-solid.fa-arrow-right(aria-hidden='true', style='margin-left:7px')
                   strong#midnight-indexed —
-                .midnight-metric
+                a.midnight-metric.peer-link(href='/peers', title='Open Network View')
                   span Connected peers
+                    i.fa-solid.fa-arrow-right(aria-hidden='true', style='margin-left:7px')
                   strong#midnight-peers —
                 .midnight-metric
                   span Indexed transactions
@@ -1732,7 +1739,7 @@ html(lang='en')
           .midnight-status(role='status')
             span.midnight-dot
             span#local-chain-status Connecting to the node…
-          script(src='/js/local-status.js')
+          script(src='/js/local-status.js?v=blocks1')
           block content
     div#footer-container(class=footerClasses, role='navigation')
       .col-4.navbar-nav
